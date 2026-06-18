@@ -21,7 +21,7 @@ export default function ExtractionView() {
   return (
     <div className="p-8 max-w-3xl mx-auto">
       <button
-        onClick={() => navigate(`/exams/${examId}/papers`)}
+        onClick={() => navigate(`/exams/${examId}/answer-sheets`)}
         className="flex items-center gap-1 text-slate-500 hover:text-slate-300 text-sm mb-6 transition-colors"
       >
         ← Back to Question Papers
