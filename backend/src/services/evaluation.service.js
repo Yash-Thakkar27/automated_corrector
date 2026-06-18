@@ -30,38 +30,37 @@ export async function evaluateStudentPaper(studentPaperId) {
   if (!akQuestions.length) throw new Error('No answer key found. Upload and extract Answer Key first.');
 
   // 4. Fetch student extracted answers
-  const { rows: studentAnswers } = await query(
+  const { rows: studentAnswerRows } = await query(
     'SELECT question_no, answer_text FROM extracted_answers WHERE student_paper_id = $1',
     [studentPaperId]
   );
 
-  // 5. Build normalizer: strip Q/q prefix and punctuation for fuzzy matching
-  const norm = (s) => String(s).replace(/^[Qq]\.?\s*/, '').replace(/\s/g, '').toLowerCase();
+  // 5. Build master items (questions + expected answers + marks) — NO pre-matching of student answers
+  const norm      = (s) => String(s).replace(/^[Qq]\.?\s*/, '').replace(/\s/g, '').toLowerCase();
+  const akMap     = {};
+  for (const a of akQuestions) akMap[norm(a.question_no)] = a;
 
-  // Build lookup maps
-  const akMap      = {};
-  const studentMap = {};
-  for (const a of akQuestions)   akMap[norm(a.question_no)]      = a;
-  for (const s of studentAnswers) studentMap[norm(s.question_no)] = s.answer_text;
-
-  // 6. Build master evaluation array
   const masterItems = qpQuestions.map((q) => {
-    const key = norm(q.question_no);
-    const ak  = akMap[key];
+    const ak = akMap[norm(q.question_no)];
     return {
-      questionNo:      String(q.question_no),
-      questionText:    q.question_text || '',
-      expectedAnswer:  ak ? (ak.expected_answer || '') : '',
-      maxMarks:        Number(q.max_marks) || Number(ak?.max_marks) || 1,
-      studentAnswer:   studentMap[key] || '',
+      questionNo:     String(q.question_no),
+      questionText:   q.question_text || '',
+      expectedAnswer: ak ? (ak.expected_answer || '') : '',
+      maxMarks:       Number(q.max_marks) || Number(ak?.max_marks) || 1,
     };
   });
 
-  const totalMaxMarks = masterItems.reduce((s, i) => s + i.maxMarks, 0);
-  console.log(`📊 Evaluating paper #${studentPaperId}: ${masterItems.length} questions | total ${totalMaxMarks} marks`);
+  // 6. Pass all student answers as a separate list — let Gemini match them intelligently
+  const studentAnswers = studentAnswerRows.map((a) => ({
+    questionNo:  String(a.question_no),
+    answerText:  a.answer_text || '',
+  }));
 
-  // 7. Call Gemini with full context (question + expected + student)
-  const result = await gradeStudentPaper(masterItems);
+  const totalMaxMarks = masterItems.reduce((s, i) => s + i.maxMarks, 0);
+  console.log(`📊 Evaluating #${studentPaperId}: ${masterItems.length} questions (${totalMaxMarks} marks) | ${studentAnswers.length} student answers`);
+
+  // 7. Call Gemini — it matches student answers to questions using intelligence
+  const result = await gradeStudentPaper(masterItems, studentAnswers);
 
   // 8. Store results
   await Evaluation.save(studentPaperId, result.evaluations);
