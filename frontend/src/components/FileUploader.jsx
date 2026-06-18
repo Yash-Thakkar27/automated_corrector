@@ -60,7 +60,7 @@ export default function FileUploader({ onFile, accept = '.pdf', label = 'Upload 
       ) : (
         <>
           <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-slate-800 flex items-center justify-center text-xl">
-            📄
+            ↑
           </div>
           <p className="text-slate-300 font-medium text-sm">{label}</p>
           <p className="text-slate-500 text-xs mt-1">Drag & drop or click to browse · PDF only · Max 20MB</p>

@@ -37,12 +37,12 @@ export default function Dashboard() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[
-          { label: 'Total Exams', value: exams.length,                                     icon: '📝' },
-          { label: 'Locked',      value: exams.filter((e) => e.is_locked).length,           icon: '🔒' },
-          { label: 'In Progress', value: exams.filter((e) => !e.is_locked).length,          icon: '⚙️' },
-        ].map(({ label, value, icon }) => (
+          { label: 'Total Exams', value: exams.length },
+          { label: 'Locked',      value: exams.filter((e) => e.is_locked).length },
+          { label: 'In Progress', value: exams.filter((e) => !e.is_locked).length },
+        ].map(({ label, value }) => (
           <div key={label} className="bg-[#111827] border border-[#1f2d47] rounded-xl p-4">
-            <p className="text-slate-500 text-xs mb-1">{icon} {label}</p>
+            <p className="text-slate-500 text-xs mb-1">{label}</p>
             <p className="text-2xl font-bold text-white">{value}</p>
           </div>
         ))}
@@ -56,11 +56,11 @@ export default function Dashboard() {
         </div>
       ) : error ? (
         <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-sm">
-          ⚠️ {error}
+          {error}
         </div>
       ) : exams.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-5xl mb-4">🎓</p>
+          <p className="text-5xl mb-4 text-indigo-500 font-bold">+</p>
           <p className="text-slate-300 font-medium">No exams yet</p>
           <p className="text-slate-500 text-sm mt-1">Create your first exam to get started.</p>
           <button
@@ -94,7 +94,7 @@ export default function Dashboard() {
               <div className="flex items-center gap-3">
                 {exam.is_locked && (
                   <span className="text-xs px-2 py-0.5 rounded-full border bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-                    🔒 Locked
+                    Locked
                   </span>
                 )}
                 <span className="text-slate-600 group-hover:text-indigo-400 text-sm transition-colors">

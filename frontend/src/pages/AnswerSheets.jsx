@@ -106,7 +106,7 @@ export default function AnswerSheets() {
 
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -157,7 +157,7 @@ export default function AnswerSheets() {
           </div>
         ) : sheets.length === 0 ? (
           <div className="text-center py-10 border border-dashed border-slate-800 rounded-xl">
-            <p className="text-3xl mb-2">📝</p>
+            <p className="text-3xl mb-2"></p>
             <p className="text-slate-500 text-sm">No answer sheets uploaded yet.</p>
           </div>
         ) : (
@@ -168,7 +168,7 @@ export default function AnswerSheets() {
                 className="bg-[#111827] border border-[#1f2d47] hover:border-indigo-500/20 rounded-xl p-4 flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-sm">📝</div>
+                  <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-sm"></div>
                   <div>
                     <p className="text-white text-sm font-medium">{sheet.student_name}</p>
                     <p className="text-slate-500 text-xs">
@@ -208,7 +208,7 @@ export default function AnswerSheets() {
                       >
                         {evaluatingId === sheet.id
                           ? <span className="w-3 h-3 border border-emerald-400 border-t-transparent rounded-full animate-spin" />
-                          : '📊'}
+                          : ''}
                         {evaluatingId === sheet.id ? 'Evaluating...' : 'Evaluate'}
                       </button>
                     </>

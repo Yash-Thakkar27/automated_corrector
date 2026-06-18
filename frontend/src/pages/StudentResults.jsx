@@ -83,7 +83,7 @@ export default function StudentResults() {
 
       {error && (
         <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm mb-5">
-          ⚠️ {error}
+          {error}
         </div>
       )}
 

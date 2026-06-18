@@ -91,7 +91,7 @@ export default function UploadPapers() {
 
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -144,7 +144,7 @@ export default function UploadPapers() {
           </div>
         ) : papers.length === 0 ? (
           <div className="text-center py-10 border border-dashed border-slate-800 rounded-xl">
-            <p className="text-3xl mb-2">📄</p>
+            <p className="text-3xl mb-2"></p>
             <p className="text-slate-500 text-sm">No question papers uploaded yet.</p>
           </div>
         ) : (
@@ -156,7 +156,7 @@ export default function UploadPapers() {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-sm">
-                    📄
+                    
                   </div>
                   <div>
                     <p className="text-white text-sm font-medium">{paper.student_name}</p>

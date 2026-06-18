@@ -26,9 +26,9 @@ async function ensureDatabase() {
     );
     if (rows.length === 0) {
       await admin.query(`CREATE DATABASE "${DB_NAME}"`);
-      console.log(`✅ Database "${DB_NAME}" created`);
+      console.log(`Database "${DB_NAME}" created`);
     } else {
-      console.log(`ℹ️  Database "${DB_NAME}" already exists`);
+      console.log(`Database "${DB_NAME}" already exists`);
     }
   } finally {
     await admin.end();
@@ -128,9 +128,9 @@ async function createTables() {
       ALTER TABLE answer_keys              ADD COLUMN IF NOT EXISTS status           TEXT     DEFAULT 'uploading';
     `);
 
-    console.log('✅ All tables ready');
+    console.log('All tables ready');
   } catch (err) {
-    console.error('❌ Table creation failed:', err.message);
+    console.error('Table creation failed:', err.message);
     throw err;
   } finally {
     client.release();

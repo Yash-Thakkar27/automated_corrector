@@ -139,7 +139,7 @@ export default function UploadAnswerKey() {
 
       {error && (
         <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -211,7 +211,7 @@ export default function UploadAnswerKey() {
 
           {locked ? (
             <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-              <span className="text-2xl">🔒</span>
+              <span className="text-2xl"></span>
               <div>
                 <p className="text-emerald-400 font-medium text-sm">Answer Key Locked</p>
                 <p className="text-slate-500 text-xs">No further edits allowed. Ready for student papers.</p>
@@ -224,7 +224,7 @@ export default function UploadAnswerKey() {
               disabled={loading}
               className="w-full py-2.5 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/30 text-amber-400 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
             >
-              {loading ? <span className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /> : '🔒'}
+              {loading ? <span className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /> : ''}
               {loading ? 'Locking...' : 'Lock Answer Key'}
             </button>
           )}

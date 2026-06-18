@@ -122,7 +122,7 @@ export default function StudentEvaluation() {
 
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -215,7 +215,7 @@ export default function StudentEvaluation() {
       {/* Empty state */}
       {!loading && !data && !error && (
         <div className="text-center py-20">
-          <p className="text-3xl mb-3">📊</p>
+          <p className="text-3xl mb-3"></p>
           <p className="text-slate-400 font-medium">Not evaluated yet.</p>
           <button
             onClick={handleGrade}

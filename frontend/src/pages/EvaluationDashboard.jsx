@@ -83,12 +83,12 @@ export default function EvaluationDashboard() {
 
       {message && (
         <div className="mb-5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl p-3 text-sm">
-          ✅ {message}
+           {message}
         </div>
       )}
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -114,7 +114,7 @@ export default function EvaluationDashboard() {
         </div>
       ) : rows.length === 0 ? (
         <div className="text-center py-16 border border-dashed border-slate-800 rounded-xl">
-          <p className="text-3xl mb-3">📊</p>
+          <p className="text-3xl mb-3"></p>
           <p className="text-slate-400 font-medium">No evaluation data yet.</p>
           <p className="text-slate-500 text-sm mt-1">Extract student answers first, then click "Evaluate All Students".</p>
         </div>

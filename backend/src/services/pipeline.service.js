@@ -40,9 +40,9 @@ export async function runStudentPipeline(studentPaperId) {
     await evaluateStudentPaper(studentPaperId);
     // evaluateStudentPaper sets status to 'completed' itself
 
-    console.log(`✅ Pipeline complete for student paper #${studentPaperId}`);
+    console.log(`Pipeline complete for student paper #${studentPaperId}`);
   } catch (err) {
-    console.error(`❌ Pipeline failed for student paper #${studentPaperId}:`, err.message);
+    console.error(`Pipeline failed for student paper #${studentPaperId}:`, err.message);
     try {
       await StudentPaper.updateStatus(studentPaperId, 'failed');
     } catch (_) { /* silent */ }
@@ -70,9 +70,9 @@ export async function runQuestionPaperExtraction(questionPaperId) {
     await QuestionPaper.saveQuestions(questionPaperId, extracted.questions);
     await query("UPDATE question_papers SET status = 'extracted' WHERE id = $1", [questionPaperId]);
 
-    console.log(`✅ Question paper #${questionPaperId} extracted: ${extracted.questions.length} questions`);
+    console.log(`Question paper #${questionPaperId} extracted: ${extracted.questions.length} questions`);
   } catch (err) {
-    console.error(`❌ Question paper extraction failed #${questionPaperId}:`, err.message);
+    console.error(`Question paper extraction failed #${questionPaperId}:`, err.message);
     try { await query("UPDATE question_papers SET status = 'failed' WHERE id = $1", [questionPaperId]); } catch (_) {}
   }
 }
@@ -97,9 +97,9 @@ export async function runAnswerKeyExtraction(answerKeyId) {
     await AnswerKey.saveQuestions(answerKeyId, extracted.questions);
     await AnswerKey.updateStatus(answerKeyId, 'extracted');
 
-    console.log(`✅ Answer key #${answerKeyId} extracted: ${extracted.questions.length} answers`);
+    console.log(`Answer key #${answerKeyId} extracted: ${extracted.questions.length} answers`);
   } catch (err) {
-    console.error(`❌ Answer key extraction failed #${answerKeyId}:`, err.message);
+    console.error(`Answer key extraction failed #${answerKeyId}:`, err.message);
     try { await AnswerKey.updateStatus(answerKeyId, 'failed'); } catch (_) {}
   }
 }

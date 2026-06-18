@@ -60,7 +60,7 @@ export default function ExtractionView() {
         </div>
       ) : error ? (
         <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       ) : (
         <ExtractionPreview answers={data?.answers || []} />

@@ -50,17 +50,15 @@ Your task:
 1. Read the uploaded question paper carefully.
 2. Identify every question and sub-question (e.g. 1, 1a, 1b, 2, 2i, etc.).
 3. Extract the full question text for each question number.
-4. Extract the maximum marks allocated to each question — look for marks printed near each question
-   (e.g. "[2]", "(5 marks)", "2 M", etc.). If marks are not explicitly printed, infer from context.
-5. Do NOT extract answers — only extract questions.
-6. Preserve mathematical formulas, diagrams descriptions, and exact wording.
-7. Return ONLY valid JSON — no markdown, no explanation.
+4. Do NOT extract answers — only extract questions.
+5. Preserve mathematical formulas, diagrams descriptions, and exact wording.
+6. Return ONLY valid JSON — no markdown, no explanation.
 
 Format:
 {
   "questions": [
-    { "questionNo": "1",  "questionText": "State Pythagoras theorem.",       "maxMarks": 1 },
-    { "questionNo": "2a", "questionText": "Explain Ohm's law with a diagram.", "maxMarks": 3 }
+    { "questionNo": "1",  "questionText": "State Pythagoras theorem." },
+    { "questionNo": "2a", "questionText": "Explain Ohm's law with a diagram." }
   ]
 }`;
 
@@ -220,7 +218,7 @@ async function callGeminiText(prompt, retries = 3) {
       if (attempt === retries) {
         throw new Error(`Grading failed after ${retries} attempts: ${err.message}`);
       }
-      console.warn(`⚠️  Gemini grading attempt ${attempt} failed — retrying...`);
+      console.warn(`Gemini grading attempt ${attempt} failed — retrying...`);
       await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
   }

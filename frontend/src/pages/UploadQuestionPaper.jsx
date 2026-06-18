@@ -86,7 +86,7 @@ export default function UploadQuestionPaper() {
 
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -109,7 +109,7 @@ export default function UploadQuestionPaper() {
         <div className="bg-[#111827] border border-[#1f2d47] rounded-xl p-5 mb-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-indigo-600/20 flex items-center justify-center text-lg">📄</div>
+              <div className="w-9 h-9 rounded-lg bg-indigo-600/20 flex items-center justify-center text-lg"></div>
               <div>
                 <p className="text-white text-sm font-medium">Question Paper Uploaded</p>
                 <p className="text-slate-500 text-xs">{new Date(qp.uploaded_at).toLocaleString()}</p>

@@ -37,7 +37,7 @@ app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
 
 // ── Global Error Handler ──────────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {
-  console.error('❌ Error:', err.message);
+  console.error('Error:', err.message);
   res.status(err.status || 500).json({ error: err.message || 'Internal Server Error' });
 });
 
@@ -46,11 +46,11 @@ async function start() {
   try {
     await initDB();
     app.listen(PORT, () => {
-      console.log(`🚀 Server running → http://localhost:${PORT}`);
-      console.log(`📡 Health check  → http://localhost:${PORT}/health`);
+      console.log(`Server running → http://localhost:${PORT}`);
+      console.log(`Health check  → http://localhost:${PORT}/health`);
     });
   } catch (err) {
-    console.error('❌ Failed to start server:', err.message);
+    console.error('Failed to start server:', err.message);
     process.exit(1);
   }
 }

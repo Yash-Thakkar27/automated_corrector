@@ -2,8 +2,7 @@ export default function ExtractionPreview({ answers = [], studentName }) {
   if (!answers.length) {
     return (
       <div className="text-center py-12 text-slate-500">
-        <p className="text-4xl mb-3">📭</p>
-        <p>No answers extracted yet.</p>
+        <p className="text-sm">No answers extracted yet.</p>
       </div>
     );
   }

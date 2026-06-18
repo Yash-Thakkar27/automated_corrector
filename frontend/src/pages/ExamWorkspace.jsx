@@ -67,7 +67,7 @@ function DropZone({ id, label, onFile, uploading, accept = '.pdf', disabled = fa
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 rounded-lg bg-[#1f2d47] flex items-center justify-center text-xl">📄</div>
+          <div className="w-10 h-10 rounded-lg bg-[#1f2d47] flex items-center justify-center text-xl text-indigo-400 font-bold">↑</div>
           <p className="text-slate-300 text-sm font-medium">{label}</p>
           <p className="text-slate-600 text-xs">Click or drag & drop PDF</p>
         </div>
@@ -228,20 +228,19 @@ export default function ExamWorkspace() {
         </div>
         {isLocked && (
           <span className="text-xs px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg font-medium">
-            🔒 Locked
+            Locked
           </span>
         )}
       </div>
 
       {error && (
         <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+          {error}
         </div>
       )}
 
       {/* ── Question Paper ── */}
       <SectionCard
-        icon="📄"
         title="Question Paper"
         badge={qp && <StatusChip status={qp.status} />}
       >
@@ -256,7 +255,6 @@ export default function ExamWorkspace() {
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm text-slate-400">
-              <span>📎</span>
               <span>PDF uploaded — {qp.questions?.length ?? 0} questions extracted</span>
             </div>
             {qp.questions?.length > 0 && (
@@ -265,7 +263,6 @@ export default function ExamWorkspace() {
                   <div key={i} className="flex items-start gap-2 text-xs">
                     <span className="text-indigo-400 font-mono shrink-0 w-16">{q.question_no}</span>
                     <span className="text-slate-400 flex-1 truncate">{q.question_text}</span>
-                    <span className="text-slate-600 shrink-0">{q.max_marks}m</span>
                   </div>
                 ))}
               </div>
@@ -282,7 +279,6 @@ export default function ExamWorkspace() {
 
       {/* ── Answer Key ── */}
       <SectionCard
-        icon="🔑"
         title="Answer Key"
         badge={ak && <StatusChip status={ak.status} />}
       >
@@ -297,7 +293,6 @@ export default function ExamWorkspace() {
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm text-slate-400">
-              <span>📎</span>
               <span>PDF uploaded — {ak.questions?.length ?? 0} answers extracted</span>
             </div>
             {ak.questions?.length > 0 && (
@@ -336,7 +331,7 @@ export default function ExamWorkspace() {
             disabled={locking}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-400 text-sm font-medium rounded-lg transition-colors"
           >
-            {locking ? <span className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /> : '🔒'}
+            {locking ? <span className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /> : null}
             {locking ? 'Locking…' : 'Lock Exam'}
           </button>
         </div>
@@ -344,7 +339,7 @@ export default function ExamWorkspace() {
 
       {/* ── Student Answer Sheets ── (only after lock) */}
       {isLocked && (
-        <SectionCard icon="📝" title="Student Answer Sheets">
+        <SectionCard title="Student Answer Sheets">
           {/* Upload drop zone */}
           <DropZone
             id="drop-sp"
@@ -373,7 +368,7 @@ export default function ExamWorkspace() {
                     className="flex items-center justify-between bg-[#0d1526] border border-[#1f2d47] hover:border-indigo-500/20 rounded-xl px-4 py-3 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#1f2d47] flex items-center justify-center text-sm">🎓</div>
+                      <div className="w-8 h-8 rounded-lg bg-[#1f2d47] flex items-center justify-center text-xs text-indigo-400 font-bold">S</div>
                       <div>
                         <p className="text-white text-sm font-medium">{s.student_name}</p>
                         {s.status === 'completed' && pct !== null && (

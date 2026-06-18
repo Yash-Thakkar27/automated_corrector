@@ -36,17 +36,30 @@ export async function evaluateStudentPaper(studentPaperId) {
   );
 
   // 5. Build master items (questions + expected answers + marks) — NO pre-matching of student answers
-  const norm      = (s) => String(s).replace(/^[Qq]\.?\s*/, '').replace(/\s/g, '').toLowerCase();
-  const akMap     = {};
-  for (const a of akQuestions) akMap[norm(a.question_no)] = a;
+  const norm = (s) => {
+    if (!s) return '';
+    return String(s)
+      .toLowerCase()
+      .replace(/^q\.?\s*/, '')      // strip leading 'q', 'q.', 'q ', etc.
+      .replace(/[^a-z0-9]/g, '');   // keep only letters and numbers
+  };
+
+  const akMap = {};
+  for (const a of akQuestions) {
+    akMap[norm(a.question_no)] = a;
+  }
 
   const masterItems = qpQuestions.map((q) => {
-    const ak = akMap[norm(q.question_no)];
+    const qNorm = norm(q.question_no);
+    const ak = akMap[qNorm];
+    if (!ak) {
+      console.warn(`Warning: No matching answer key question found for QP question: "${q.question_no}" (normalized: "${qNorm}")`);
+    }
     return {
       questionNo:     String(q.question_no),
       questionText:   q.question_text || '',
       expectedAnswer: ak ? (ak.expected_answer || '') : '',
-      maxMarks:       Number(q.max_marks) || Number(ak?.max_marks) || 1,
+      maxMarks:       ak ? Number(ak.max_marks) : 1,   // marks from answer key ONLY
     };
   });
 
@@ -57,7 +70,7 @@ export async function evaluateStudentPaper(studentPaperId) {
   }));
 
   const totalMaxMarks = masterItems.reduce((s, i) => s + i.maxMarks, 0);
-  console.log(`📊 Evaluating #${studentPaperId}: ${masterItems.length} questions (${totalMaxMarks} marks) | ${studentAnswers.length} student answers`);
+  console.log(`Evaluating #${studentPaperId}: ${masterItems.length} questions (${totalMaxMarks} marks) | ${studentAnswers.length} student answers`);
 
   // 7. Call Gemini — it matches student answers to questions using intelligence
   const result = await gradeStudentPaper(masterItems, studentAnswers);

@@ -92,7 +92,7 @@ export default function UploadStudentPaper() {
 
       {error && (
         <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-3 text-sm">
-          ⚠️ {error}
+           {error}
         </div>
       )}
 
@@ -153,7 +153,7 @@ export default function UploadStudentPaper() {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-sm">
-                    📄
+                    
                   </div>
                   <div>
                     <p className="text-white text-sm font-medium">{paper.student_name}</p>
