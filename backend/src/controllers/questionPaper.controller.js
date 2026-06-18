@@ -1,8 +1,9 @@
 import { QuestionPaper } from '../models/QuestionPaper.js';
-import { uploadFile, downloadFile, extractKeyFromUrl } from '../services/s3.service.js';
-import { extractQuestionsFromPaper } from '../services/gemini.service.js';
+import { uploadFile } from '../services/s3.service.js';
+import { runQuestionPaperExtraction } from '../services/pipeline.service.js';
 
 // POST /api/question-paper/upload
+// Uploads PDF to S3, creates DB record, triggers auto-extraction (async, non-blocking)
 export async function uploadQuestionPaper(req, res, next) {
   try {
     const { examId } = req.body;
@@ -17,38 +18,12 @@ export async function uploadQuestionPaper(req, res, next) {
     );
 
     const qp = await QuestionPaper.create({ examId, pdfUrl: url });
+
+    // Respond immediately — auto-extraction runs in background
     res.status(201).json({ success: true, data: qp });
-  } catch (err) {
-    next(err);
-  }
-}
 
-// POST /api/question-paper/:id/extract
-export async function extractQuestions(req, res, next) {
-  try {
-    const qp = await QuestionPaper.findById(req.params.id);
-    if (!qp) return res.status(404).json({ error: 'Question paper not found' });
-
-    // Download PDF from S3
-    const s3Key = extractKeyFromUrl(qp.pdf_url);
-    const pdfBuffer = await downloadFile(s3Key);
-
-    // Extract questions via Gemini
-    const extracted = await extractQuestionsFromPaper(pdfBuffer);
-
-    if (!extracted.questions || !Array.isArray(extracted.questions)) {
-      throw new Error('Gemini returned unexpected format');
-    }
-
-    // Store extracted questions
-    await QuestionPaper.saveQuestions(qp.id, extracted.questions);
-    await QuestionPaper.updateStatus(qp.id, 'extracted');
-
-    res.json({
-      success: true,
-      message: `Extracted ${extracted.questions.length} question(s)`,
-      data: extracted.questions,
-    });
+    // Fire-and-forget background extraction
+    setImmediate(() => runQuestionPaperExtraction(qp.id));
   } catch (err) {
     next(err);
   }

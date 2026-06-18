@@ -31,14 +31,16 @@ Your task:
 1. Read the uploaded answer key document.
 2. Identify all question numbers.
 3. Extract the model/expected answer for each question.
-4. Preserve mathematical formulas and equations exactly.
-5. Return ONLY valid JSON — no markdown, no explanation.
+4. Extract the maximum marks for each question — look for marks printed near questions
+   (e.g. "[2]", "(5 marks)", "2 M", etc.). If not explicit, infer from context.
+5. Preserve mathematical formulas and equations exactly.
+6. Return ONLY valid JSON — no markdown, no explanation.
 
 Format:
 {
   "questions": [
-    { "questionNo": "1", "answer": "..." },
-    { "questionNo": "2", "answer": "..." }
+    { "questionNo": "Q1(a)", "answer": "...", "maxMarks": 1 },
+    { "questionNo": "Q2",    "answer": "...", "maxMarks": 3 }
   ]
 }`;
 
@@ -105,49 +107,51 @@ export async function extractQuestionsFromPaper(pdfBuffer) {
   return callGemini(pdfBuffer, QUESTION_PAPER_PROMPT);
 }
 
+// Alias used by pipeline.service.js
+export const extractQuestionPaperQuestions = extractQuestionsFromPaper;
+
 // ── Grading ────────────────────────────────────────────────────────────────────
+// masterItems: [{ questionNo, questionText, expectedAnswer, maxMarks, studentAnswer }]
 
-function buildGradingPrompt(questions, answers) {
-  const questionsText = questions
-    .map((q) => `[${q.questionNo}] (Max: ${q.maxMarks} marks)\n${q.questionText}`)
-    .join('\n\n');
-
-  const answersText = answers.length
-    ? answers.map((a) => `[${a.questionNo}]: ${a.answerText}`).join('\n\n')
-    : '(No answers were provided by the student)';
+function buildGradingPrompt(masterItems) {
+  const itemsText = masterItems.map((item) =>
+    `[${item.questionNo}] (Max: ${item.maxMarks} marks)
+` +
+    `Question: ${item.questionText || '(no question text)'}
+` +
+    `Expected Answer: ${item.expectedAnswer || '(none provided)'}
+` +
+    `Student Answer: ${item.studentAnswer || '(no answer provided)'}`
+  ).join('\n\n---\n\n');
 
   return `You are a strict but fair academic exam evaluator.
 
-EXAM QUESTIONS (from question paper):
-===
-${questionsText}
-===
+For each question below you are given:
+- The question text
+- The EXPECTED (model) answer from the answer key
+- The STUDENT'S actual answer
+- Maximum marks available
 
-STUDENT ANSWERS (from answer sheet):
-===
-${answersText}
-===
+${itemsText}
 
 INSTRUCTIONS:
-1. For each exam question, find the most relevant student answer.
-   NOTE: Numbering may differ between paper and answer sheet — match intelligently
-   (e.g. "1.(a)" matches "Q1a", "2.1" matches "Q21)").
-2. If no matching answer exists, treat as blank/unattempted (award 0).
-3. Grade STRICTLY within the max marks for each question.
-   Example: if maxMarks = 1, awardedMarks must be 0, 0.5, or 1 — NOT 7 or 8.
-4. Award partial marks fairly. Consider correctness, completeness, and clarity.
-5. Return ONLY valid JSON — no markdown, no extra text.
+1. Compare the student's answer against the expected answer.
+2. Use Gemini intelligence: accept correct answers even if worded differently.
+3. Award partial marks for partially correct answers.
+4. Grade STRICTLY within the max marks. If maxMarks = 1, awarded must be 0, 0.5, or 1.
+5. If student answer is blank/absent, award 0.
+6. Return ONLY valid JSON — no markdown, no extra text.
 
-Return exactly this JSON (one entry per exam question, in order):
+Return exactly this JSON (one entry per question, same order):
 {
   "evaluations": [
     {
-      "questionNo": "exact question number from paper above",
+      "questionNo": "exact question number as given above",
       "awardedMarks": 0.5,
       "maxMarks": 1,
       "feedback": "1-2 concise sentences on answer quality.",
-      "strengths": ["correct definition", "good structure"],
-      "missingPoints": ["missing unit", "incomplete diagram"],
+      "strengths": ["what student got right"],
+      "missingPoints": ["what was missing or incorrect"],
       "confidence": 0.92
     }
   ],
@@ -206,9 +210,8 @@ async function callGeminiText(prompt, retries = 3) {
   }
 }
 
-// questions: [{ questionNo, questionText, maxMarks }]
-// answers:   [{ questionNo, answerText }]
-export async function gradeStudentPaper(questions, answers) {
-  const prompt = buildGradingPrompt(questions, answers);
+// masterItems: [{ questionNo, questionText, expectedAnswer, maxMarks, studentAnswer }]
+export async function gradeStudentPaper(masterItems) {
+  const prompt = buildGradingPrompt(masterItems);
   return callGeminiText(prompt);
 }

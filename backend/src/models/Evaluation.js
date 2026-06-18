@@ -35,16 +35,23 @@ export const Evaluation = {
   // Per-question detail for one student paper
   async findByStudentPaper(studentPaperId) {
     const { rows } = await query(
-      `SELECT e.*, ea.answer_text
+      `SELECT
+          e.*,
+          ea.answer_text,
+          akq.expected_answer
        FROM evaluations e
        LEFT JOIN extracted_answers ea
          ON ea.student_paper_id = e.student_paper_id
         AND ea.question_no      = e.question_no
+       LEFT JOIN student_papers sp   ON sp.id = e.student_paper_id
+       LEFT JOIN answer_keys    ak   ON ak.exam_id = sp.exam_id
+       LEFT JOIN answer_key_questions akq
+         ON akq.answer_key_id = ak.id
+        AND akq.question_no   = e.question_no
        WHERE e.student_paper_id = $1
        ORDER BY e.question_no`,
       [studentPaperId]
     );
-    // Parse array columns back from JSON strings
     return rows.map((r) => ({
       ...r,
       strengths:      parseArray(r.strengths),

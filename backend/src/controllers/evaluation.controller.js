@@ -1,29 +1,14 @@
-import { evaluateStudentPaper, evaluateAllStudents } from '../services/evaluation.service.js';
 import { Evaluation } from '../models/Evaluation.js';
+import { evaluateStudentPaper } from '../services/evaluation.service.js';
 
-// POST /api/evaluation/student-paper/:id
+// POST /api/evaluation/student-paper/:id  (manual re-evaluate trigger if needed)
 export async function evaluateStudent(req, res, next) {
   try {
     const result = await evaluateStudentPaper(req.params.id);
     res.json({
       success: true,
-      message: `Graded ${result.evaluations.length} question(s). Total: ${result.totalMarks}/${result.totalMaxMarks}`,
+      message: `Re-evaluation complete. Total: ${result.totalMarks}/${result.totalMaxMarks}`,
       data: result,
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-// POST /api/evaluation/exam/:examId
-export async function evaluateExam(req, res, next) {
-  try {
-    const results = await evaluateAllStudents(req.params.examId);
-    const passed  = results.filter((r) => r.success).length;
-    res.json({
-      success: true,
-      message: `Evaluated ${passed}/${results.length} student(s)`,
-      data: results,
     });
   } catch (err) {
     next(err);

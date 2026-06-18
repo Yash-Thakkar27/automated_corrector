@@ -118,10 +118,14 @@ async function createTables() {
 
     // ── Migrations: add new columns to existing tables if not present ──────────
     await client.query(`
+      ALTER TABLE exams                    ADD COLUMN IF NOT EXISTS is_locked        BOOLEAN  DEFAULT FALSE;
       ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS strengths        TEXT;
       ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS missing_points   TEXT;
       ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS confidence_score NUMERIC;
-      ALTER TABLE question_paper_questions ADD COLUMN IF NOT EXISTS max_marks        NUMERIC DEFAULT 0;
+      ALTER TABLE question_paper_questions ADD COLUMN IF NOT EXISTS max_marks        NUMERIC  DEFAULT 0;
+      ALTER TABLE answer_key_questions     ADD COLUMN IF NOT EXISTS max_marks        NUMERIC  DEFAULT 0;
+      ALTER TABLE question_papers          ADD COLUMN IF NOT EXISTS status           TEXT     DEFAULT 'uploading';
+      ALTER TABLE answer_keys              ADD COLUMN IF NOT EXISTS status           TEXT     DEFAULT 'uploading';
     `);
 
     console.log('✅ All tables ready');
