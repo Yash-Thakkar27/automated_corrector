@@ -5,12 +5,14 @@ import {
   uploadAnswerSheet,
   getAnswerSheets,
   runExtraction,
+  evaluateStudent,
 } from '../services/examService.js';
 
 function StatusPill({ status }) {
   const styles = {
     pending:   'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    extracted: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    extracted: 'bg-blue-500/10  text-blue-400  border-blue-500/20',
+    evaluated: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
   };
   return (
     <span className={`text-xs px-2 py-0.5 rounded-full border ${styles[status] || styles.pending}`}>
@@ -23,11 +25,12 @@ export default function AnswerSheets() {
   const { examId } = useParams();
   const navigate   = useNavigate();
 
-  const [sheets, setSheets]           = useState([]);
-  const [fetchLoading, setFetchLoading] = useState(true);
-  const [uploading, setUploading]     = useState(false);
-  const [extractingId, setExtractingId] = useState(null);
-  const [error, setError]             = useState('');
+  const [sheets, setSheets]              = useState([]);
+  const [fetchLoading, setFetchLoading]  = useState(true);
+  const [uploading, setUploading]        = useState(false);
+  const [extractingId, setExtractingId]  = useState(null);
+  const [evaluatingId, setEvaluatingId]  = useState(null);
+  const [error, setError]                = useState('');
 
   const [studentName, setStudentName] = useState('');
   const [file, setFile]               = useState(null);
@@ -70,6 +73,19 @@ export default function AnswerSheets() {
       setError(err.message);
     } finally {
       setExtractingId(null);
+    }
+  };
+
+  const handleEvaluate = async (sheetId) => {
+    setEvaluatingId(sheetId);
+    setError('');
+    try {
+      await evaluateStudent(sheetId);
+      fetchSheets();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEvaluatingId(null);
     }
   };
 
@@ -175,13 +191,34 @@ export default function AnswerSheets() {
                         : '⚡'}
                       {extractingId === sheet.id ? 'Extracting...' : 'Extract Answers'}
                     </button>
+                  ) : sheet.status === 'extracted' ? (
+                    <>
+                      <button
+                        id={`btn-view-${sheet.id}`}
+                        onClick={() => navigate(`/exams/${examId}/answer-sheets/${sheet.id}/extraction`)}
+                        className="text-xs px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded-lg transition-colors"
+                      >
+                        View Answers
+                      </button>
+                      <button
+                        id={`btn-evaluate-${sheet.id}`}
+                        onClick={() => handleEvaluate(sheet.id)}
+                        disabled={evaluatingId === sheet.id}
+                        className="text-xs px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        {evaluatingId === sheet.id
+                          ? <span className="w-3 h-3 border border-emerald-400 border-t-transparent rounded-full animate-spin" />
+                          : '📊'}
+                        {evaluatingId === sheet.id ? 'Evaluating...' : 'Evaluate'}
+                      </button>
+                    </>
                   ) : (
                     <button
-                      id={`btn-view-${sheet.id}`}
-                      onClick={() => navigate(`/exams/${examId}/answer-sheets/${sheet.id}/extraction`)}
+                      id={`btn-eval-result-${sheet.id}`}
+                      onClick={() => navigate(`/exams/${examId}/evaluation/${sheet.id}`)}
                       className="text-xs px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 rounded-lg transition-colors"
                     >
-                      View Answers →
+                      View Evaluation →
                     </button>
                   )}
                 </div>

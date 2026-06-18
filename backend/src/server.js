@@ -7,6 +7,7 @@ import answerKeyRoutes from './routes/answerKey.routes.js';
 import studentPaperRoutes from './routes/studentPaper.routes.js';
 import extractionRoutes from './routes/extraction.routes.js';
 import questionPaperRoutes from './routes/questionPaper.routes.js';
+import evaluationRoutes   from './routes/evaluation.routes.js';
 
 dotenv.config();
 
@@ -28,7 +29,8 @@ app.use('/api/exams', examRoutes);
 app.use('/api/answer-key', answerKeyRoutes);
 app.use('/api/question-paper', questionPaperRoutes);
 app.use('/api/student-paper', studentPaperRoutes);
-app.use('/api/extraction', extractionRoutes);
+app.use('/api/extraction',    extractionRoutes);
+app.use('/api/evaluation',    evaluationRoutes);
 
 // ── 404 ───────────────────────────────────────────────────────────────────────
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));

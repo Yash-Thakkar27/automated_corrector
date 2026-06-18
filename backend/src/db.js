@@ -115,6 +115,15 @@ async function createTables() {
         evaluated_at      TIMESTAMPTZ DEFAULT NOW()
       );
     `);
+
+    // ── Migrations: add new columns to existing tables if not present ──────────
+    await client.query(`
+      ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS strengths        TEXT;
+      ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS missing_points   TEXT;
+      ALTER TABLE evaluations              ADD COLUMN IF NOT EXISTS confidence_score NUMERIC;
+      ALTER TABLE question_paper_questions ADD COLUMN IF NOT EXISTS max_marks        NUMERIC DEFAULT 0;
+    `);
+
     console.log('✅ All tables ready');
   } catch (err) {
     console.error('❌ Table creation failed:', err.message);

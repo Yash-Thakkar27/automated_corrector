@@ -127,7 +127,14 @@ export default function Dashboard() {
                   onClick={() => navigate(`/exams/${exam.id}/answer-sheets`)}
                   className="text-xs px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 rounded-lg transition-colors"
                 >
-                  Answer Sheets →
+                  Answer Sheets
+                </button>
+                <button
+                  id={`btn-eval-${exam.id}`}
+                  onClick={() => navigate(`/exams/${exam.id}/evaluation`)}
+                  className="text-xs px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 rounded-lg transition-colors"
+                >
+                  Evaluation →
                 </button>
               </div>
             </div>

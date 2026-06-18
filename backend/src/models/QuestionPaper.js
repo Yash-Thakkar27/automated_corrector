@@ -34,8 +34,8 @@ export const QuestionPaper = {
     await query('DELETE FROM question_paper_questions WHERE question_paper_id = $1', [questionPaperId]);
     for (const q of questions) {
       await query(
-        'INSERT INTO question_paper_questions (question_paper_id, question_no, question_text) VALUES ($1, $2, $3)',
-        [questionPaperId, String(q.questionNo), q.questionText || '']
+        'INSERT INTO question_paper_questions (question_paper_id, question_no, question_text, max_marks) VALUES ($1, $2, $3, $4)',
+        [questionPaperId, String(q.questionNo), q.questionText || '', Number(q.maxMarks) || 0]
       );
     }
   },

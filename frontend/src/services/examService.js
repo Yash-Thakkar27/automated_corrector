@@ -50,3 +50,17 @@ export const getExtractedAnswers = (paperId) =>
 
 export const runExtraction = (paperId) =>
   api.post(`/extraction/student-paper/${paperId}`).then((r) => r.data);
+
+// ── Evaluation ────────────────────────────────────────────────────────────────
+
+export const evaluateStudent = (paperId) =>
+  api.post(`/evaluation/student-paper/${paperId}`).then((r) => r.data);
+
+export const evaluateExam = (examId) =>
+  api.post(`/evaluation/exam/${examId}`).then((r) => r.data);
+
+export const getStudentEvaluation = (paperId) =>
+  api.get(`/evaluation/student-paper/${paperId}`).then((r) => r.data.data);
+
+export const getExamEvaluation = (examId) =>
+  api.get(`/evaluation/exam/${examId}`).then((r) => r.data.data);
