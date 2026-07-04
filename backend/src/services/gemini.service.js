@@ -65,17 +65,30 @@ Format:
 // ── Core helper ────────────────────────────────────────────────────────────────
 
 async function callGemini(pdfBuffer, prompt) {
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash' });
 
-  const result = await model.generateContent([
-    {
-      inlineData: {
-        data: pdfBuffer.toString('base64'),
-        mimeType: 'application/pdf',
+  const result = await model.generateContent({
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            inlineData: {
+              data: pdfBuffer.toString('base64'),
+              mimeType: 'application/pdf',
+            },
+          },
+          { text: prompt },
+        ],
       },
+    ],
+    generationConfig: {
+      temperature: 0,
+      topP: 1,
+      topK: 1,
+      seed: 42,
     },
-    prompt,
-  ]);
+  });
 
   const raw = result.response.text();
   // Strip any markdown code fences if Gemini wraps with them
@@ -119,9 +132,9 @@ function buildGradingPrompt(masterItems, studentAnswers) {
   const questionsSection = masterItems.map((item) =>
     `[${item.questionNo}] (Max: ${item.maxMarks} mark${item.maxMarks === 1 ? '' : 's'})
 ` +
-    `Question       : ${item.questionText     || '(not specified)'}
+    `Question       : ${item.questionText || '(not specified)'}
 ` +
-    `Expected Answer: ${item.expectedAnswer   || '(not provided)'}`
+    `Expected Answer: ${item.expectedAnswer || '(not provided)'}`
   ).join('\n\n');
 
   const studentSection = studentAnswers.length
@@ -181,11 +194,11 @@ function validateGradingResponse(data) {
   }
   for (const e of data.evaluations) {
     if (
-      e.questionNo    === undefined ||
+      e.questionNo === undefined ||
       typeof e.awardedMarks !== 'number' ||
-      typeof e.maxMarks     !== 'number' ||
-      e.awardedMarks  < 0  ||
-      e.awardedMarks  > e.maxMarks
+      typeof e.maxMarks !== 'number' ||
+      e.awardedMarks < 0 ||
+      e.awardedMarks > e.maxMarks
     ) {
       throw new Error(`Invalid evaluation entry: ${JSON.stringify(e)}`);
     }
@@ -195,12 +208,20 @@ function validateGradingResponse(data) {
 
 // Text-only Gemini call (no PDF) with retry
 async function callGeminiText(prompt, retries = 3) {
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash' });
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const result  = await model.generateContent(prompt);
-      const raw     = result.response.text();
+      const result = await model.generateContent({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0,
+          topP: 1,
+          topK: 1,
+          seed: 42,
+        },
+      });
+      const raw = result.response.text();
       const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
 
       let parsed;
